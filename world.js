@@ -1,5 +1,5 @@
 // Décor : ciel, lumière, sol, forêt, mirador, voisins.
-import * as THREE from '../vendor/three.module.min.js';
+import * as THREE from './three.module.min.js';
 import { buildCorn, stubbleGroundTexture, stubbleTexture, inCorn, FIELD } from './corn.js';
 
 const V3 = THREE.Vector3;

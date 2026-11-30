@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HuntBoar">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <style>
 :root { --ink: #f2efe6; --dim: rgba(242,239,230,.72); --panel: rgba(14,17,13,.72); --good: #d8c27a; --bad: #ff7a5c; --orange: #ff6a1a; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -235,7 +235,7 @@ input[type=range].wide { width: 100%; accent-color: var(--orange); }
 <div id="rotate"><svg viewBox="0 0 48 48" fill="none" stroke="#ff6a1a" stroke-width="3"><rect x="14" y="4" width="20" height="40" rx="4"/><line x1="21" y1="38" x2="27" y2="38"/></svg>Tourne ton téléphone<br>en mode paysage</div>
 <div id="loading"><span id="loadingText">Chargement de la forêt…</span></div>
 
-<script type="module" src="js/main.js"></script>
+<script type="module" src="main.js"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

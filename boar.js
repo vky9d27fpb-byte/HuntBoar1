@@ -1,5 +1,5 @@
 // Sangliers : modèle sculpté en code, pelage, course articulée, comportement.
-import * as THREE from '../vendor/three.module.min.js';
+import * as THREE from './three.module.min.js';
 import { heightAt } from './world.js';
 
 export const KINDS = {

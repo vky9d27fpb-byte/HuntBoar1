@@ -1,5 +1,5 @@
 // Carte « Champ de maïs » : maïs instancié, ondulation au vent, tiges qui s'écartent au passage des sangliers.
-import * as THREE from '../vendor/three.module.min.js';
+import * as THREE from './three.module.min.js';
 
 // Un bloc de maïs devant le poste ; derrière, un grand champ moissonné ouvert jusqu'au bois (tirs lointains).
 export const FIELD = { xMax: 150, frontNear: -25, frontFar: -165, openFar: 135, near: 66, band: 14 };

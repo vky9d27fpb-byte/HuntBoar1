@@ -1,5 +1,5 @@
 // Armurerie : caractéristiques et modèles des armes tenues en main.
-import * as THREE from '../vendor/three.module.min.js';
+import * as THREE from './three.module.min.js';
 
 // mag : capacité. regen : secondes pour récupérer une munition (en continu).
 // reloadAll : rechargement complet quand le chargeur est vide. cycle : délai entre deux tirs.

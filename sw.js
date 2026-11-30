@@ -1,10 +1,10 @@
 // Mise en cache pour jouer hors ligne. Change VERSION à chaque mise à jour du jeu.
-const VERSION = 'huntboar-v8';
+const VERSION = 'huntboar-v9';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
-  'js/main.js', 'js/world.js', 'js/boar.js', 'js/audio.js', 'js/corn.js', 'js/weapons.js',
-  'vendor/three.module.min.js',
-  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  'main.js', 'world.js', 'boar.js', 'audio.js', 'corn.js', 'weapons.js',
+  'three.module.min.js',
+  'icon-180.png', 'icon-192.png', 'icon-512.png',
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

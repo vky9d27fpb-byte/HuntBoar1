@@ -1,5 +1,5 @@
 // HuntBoar — menus, boucle de jeu, visée, tir, armes, vagues, score.
-import * as THREE from '../vendor/three.module.min.js';
+import * as THREE from './three.module.min.js';
 import { buildWorld, heightAt, NEIGHBOURS, MAPS } from './world.js';
 import { Boar, KINDS, setFurDistance } from './boar.js';
 import { WEAPONS, WEAPON_ORDER, makeWeaponModel, setBowDraw } from './weapons.js';
