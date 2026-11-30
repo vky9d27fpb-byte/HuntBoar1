@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>HuntBoar</title>
+<meta name="description" content="Chasse au sanglier en battue, à la première personne.">
+<meta name="theme-color" content="#10130f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HuntBoar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root { --ink: #f2efe6; --dim: rgba(242,239,230,.72); --panel: rgba(14,17,13,.72); --good: #d8c27a; --bad: #ff7a5c; --orange: #ff6a1a; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #10130f; color: var(--ink);
+  font-family: -apple-system, "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+[hidden] { display: none !important; }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.42) 100%); }
+#flash { position: fixed; inset: 0; pointer-events: none; background: #fff3d8; opacity: 0; }
+#flash.go { animation: flash .14s ease-out; }
+@keyframes flash { from { opacity: .28; } to { opacity: 0; } }
+
+#hud { position: fixed; top: 0; left: 0; right: 0; pointer-events: none; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-right, 0px) + 14px) 0 calc(env(safe-area-inset-left, 0px) + 14px); }
+.chip { background: var(--panel); border-radius: 10px; padding: 7px 12px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.chip small { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.chip b { font-size: 20px; font-variant-numeric: tabular-nums; font-weight: 600; }
+#ammo { font-size: 15px; letter-spacing: 2px; color: var(--good); }
+#ammo.busy { opacity: .45; }
+
+#toasts { position: fixed; top: 22%; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.toast { background: var(--panel); padding: 6px 14px; border-radius: 999px; font-size: 15px; font-weight: 600; animation: rise 1.9s ease-out forwards; }
+.toast.good { color: var(--good); }
+.toast.bad { color: var(--bad); }
+@keyframes rise { 0% { opacity: 0; transform: translateY(10px); } 12% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+
+.round { position: fixed; border: 2px solid rgba(242,239,230,.75); background: rgba(14,17,13,.5); color: var(--ink); border-radius: 50%;
+  font: 600 13px/1 inherit; letter-spacing: .08em; touch-action: manipulation; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+#aimBtn { right: calc(env(safe-area-inset-right, 0px) + 22px); bottom: calc(env(safe-area-inset-bottom, 0px) + 26px); width: 74px; height: 74px; }
+#aimBtn.on { background: rgba(242,239,230,.85); color: #10130f; }
+#fireBtn { left: calc(env(safe-area-inset-left, 0px) + 22px); bottom: calc(env(safe-area-inset-bottom, 0px) + 26px); width: 92px; height: 92px; border-color: var(--orange); color: #fff; background: rgba(255,106,26,.5); font-size: 16px; }
+#fireBtn.busy { opacity: .4; }
+#zoomWrap { position: fixed; right: calc(env(safe-area-inset-right, 0px) + 18px); bottom: calc(env(safe-area-inset-bottom, 0px) + 118px); display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+#zoom { writing-mode: vertical-lr; direction: rtl; height: 130px; width: 28px; accent-color: #f2efe6; }
+
+/* Lunette */
+#scope { position: fixed; inset: 0; pointer-events: none; }
+#scope .lens { position: absolute; inset: 0; background: radial-gradient(circle at center, transparent 0, transparent calc(min(50vw, 50vh) * .86 - 2px), #000 calc(min(50vw, 50vh) * .86), #000 100%); }
+#scope .shade { position: absolute; inset: 0; background: radial-gradient(circle at center, transparent calc(min(50vw, 50vh) * .55), rgba(0,0,0,.5) calc(min(50vw, 50vh) * .86)); }
+#scope i { position: absolute; background: #0b0b0b; left: 50%; top: 50%; }
+#scope .h { width: calc(min(100vw, 100vh) * .86); height: 1px; transform: translate(-50%, -50%); }
+#scope .v { height: calc(min(100vw, 100vh) * .86); width: 1px; transform: translate(-50%, -50%); }
+#scope .tl { width: calc(min(100vw, 100vh) * .3); height: 4px; transform: translate(calc(-100% - min(100vw, 100vh) * .09), -50%); }
+#scope .tr { width: calc(min(100vw, 100vh) * .3); height: 4px; transform: translate(calc(min(100vw, 100vh) * .09), -50%); }
+#scope .tb { height: calc(min(100vw, 100vh) * .3); width: 4px; transform: translate(-50%, calc(min(100vw, 100vh) * .09)); }
+
+/* Écrans */
+.screen { position: fixed; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding: calc(env(safe-area-inset-top, 0px) + 20px) calc(env(safe-area-inset-right, 0px) + 20px) calc(env(safe-area-inset-bottom, 0px) + 20px) calc(env(safe-area-inset-left, 0px) + 20px); -webkit-overflow-scrolling: touch;
+  background: linear-gradient(180deg, rgba(10,12,9,.35), rgba(10,12,9,.78)); overflow: auto; }
+.card { width: min(440px, 100%); text-align: center; margin: auto; }
+h1 { font: 700 clamp(40px, 9vw, 64px)/1 "Avenir Next Condensed", "Arial Narrow", sans-serif; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 6px; }
+h1 span { color: var(--orange); }
+.sub { color: var(--dim); margin: 0 0 22px; font-size: 15px; }
+.btn { display: block; width: 100%; padding: 15px 18px; margin: 10px 0 0; border: 0; border-radius: 12px; font: 700 17px/1 inherit; letter-spacing: .04em;
+  background: var(--orange); color: #fff; touch-action: manipulation; }
+.btn.ghost { background: rgba(242,239,230,.14); color: var(--ink); }
+.rules { text-align: left; background: var(--panel); border-radius: 12px; padding: 12px 16px; margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--dim); }
+.rules b { color: var(--ink); }
+#record, #endRecord { margin-top: 14px; color: var(--good); font-weight: 600; min-height: 1.2em; }
+#endScore { font: 700 64px/1 "Avenir Next Condensed", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; margin: 4px 0 12px; }
+table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 12px; overflow: hidden; font-size: 15px; }
+td { padding: 8px 14px; text-align: left; border-bottom: 1px solid rgba(242,239,230,.08); }
+td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+tr.bad td { color: var(--bad); }
+tr.good td { color: var(--good); }
+
+#hip { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(242,239,230,.55); box-shadow: 0 0 0 1px rgba(0,0,0,.35); pointer-events: none; }
+#reticle { position: absolute; left: 50%; top: 50%; width: calc(min(100vw, 100vh) * .86); height: calc(min(100vw, 100vh) * .86); transform: translate(-50%, -50%); }
+#reticle svg { width: 100%; height: 100%; display: block; }
+#reddot { position: fixed; inset: 0; pointer-events: none; }
+#reddot .frame { position: absolute; left: 50%; top: 50%; width: calc(min(100vw, 100vh) * .8); height: calc(min(100vw, 100vh) * .8); transform: translate(-50%, -50%);
+  border: 5px solid rgba(20,22,20,.85); border-radius: 50%; box-shadow: inset 0 0 30px rgba(80,140,170,.18); }
+#reddotMark { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); filter: drop-shadow(0 0 2px rgba(255,60,40,.9)); }
+#reddotMark svg { width: 100%; height: 100%; display: block; }
+#weaponName { display: block; font-size: 10px; color: var(--dim); margin-top: 2px; letter-spacing: .06em; }
+#quit { pointer-events: auto; border: 0; background: var(--panel); color: var(--dim); border-radius: 8px; font: 600 12px/1 inherit; padding: 8px 10px; margin-top: 6px; }
+.right { display: flex; flex-direction: column; align-items: flex-end; }
+body.fire-right #fireBtn { left: auto; right: calc(env(safe-area-inset-right, 0px) + 22px); bottom: calc(env(safe-area-inset-bottom, 0px) + 116px); }
+body.fire-right #aimBtn { right: auto; left: calc(env(safe-area-inset-left, 0px) + 22px); }
+body.fire-right #zoomWrap { right: auto; left: calc(env(safe-area-inset-left, 0px) + 18px); }
+.menuInfo { color: var(--dim); font-size: 13px; margin: 10px 0 0; }
+.menuInfo b { color: var(--ink); font-weight: 600; }
+.list { display: flex; flex-direction: column; gap: 10px; margin: 0 0 6px; text-align: left; }
+.pick { display: flex; flex-direction: column; gap: 4px; text-align: left; width: 100%; padding: 14px 16px; border-radius: 12px; border: 2px solid transparent;
+  background: var(--panel); color: var(--ink); font: inherit; touch-action: manipulation; }
+.pick b { font-size: 17px; }
+.pick b i { font-style: normal; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; background: var(--orange); color: #fff; border-radius: 4px; padding: 2px 5px; vertical-align: 2px; margin-left: 6px; }
+.pick span { font-size: 13.5px; color: var(--dim); line-height: 1.4; }
+.pick em { font-style: normal; font-size: 13px; color: var(--good); font-weight: 600; }
+.pick.on { border-color: var(--orange); }
+.card.wide { width: min(560px, 100%); }
+.field { text-align: left; margin: 0 0 16px; }
+.field > label, .field > .lbl { display: block; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin-bottom: 8px; }
+.field small { display: block; color: var(--dim); font-size: 12px; margin-top: 6px; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button { flex: 1 1 0; min-width: 0; padding: 11px 8px; border-radius: 10px; border: 2px solid transparent; background: var(--panel); color: var(--ink); font: 600 14px/1.2 inherit; touch-action: manipulation; }
+.seg button.on { border-color: var(--orange); }
+.rets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.ret { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 10px; border: 2px solid transparent; background: rgba(230,232,224,.9); color: #111; font: 600 11px/1.2 inherit; touch-action: manipulation; }
+.ret svg { width: 100%; max-width: 64px; aspect-ratio: 1; display: block; }
+.ret span { color: #333; }
+.ret.on { border-color: var(--orange); }
+input[type=range].wide { width: 100%; accent-color: var(--orange); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .menuCard { width: min(780px, 100%); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 22px; align-items: center; }
+  .menuHead { grid-column: 1 / -1; }
+  .menuCard .rules { margin: 0; }
+  .menuCard .actions .btn:first-child { margin-top: 0; }
+  h1 { font-size: 44px; }
+  .sub { margin-bottom: 14px; }
+}
+#rotate { display: none; }
+@media (orientation: portrait) and (max-width: 700px) {
+  #rotate { display: flex; position: fixed; inset: 0; z-index: 50; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: #10130f; color: var(--ink); font-size: 18px; font-weight: 600; text-align: center; padding: 24px; }
+  #rotate svg { width: 84px; height: 84px; animation: tilt 2.4s ease-in-out infinite; }
+  @keyframes tilt { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+}
+#loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10,12,9,.85); font-size: 16px; color: var(--dim); }
+#endMap { color: var(--dim); font-size: 14px; margin: 0 0 4px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="vignette"></div>
+<div id="flash"></div>
+
+<div id="hip" hidden></div>
+<div id="scope" hidden>
+  <div class="shade"></div>
+  <div id="reticle"></div>
+  <div class="lens"></div>
+</div>
+<div id="reddot" hidden><div class="frame"></div><div id="reddotMark"></div></div>
+
+<div id="hud" hidden>
+  <div class="chip"><small>Temps</small><b id="time">4:00</b></div>
+  <div class="chip"><small>Munitions</small><span id="ammo"></span><span id="weaponName"></span></div>
+  <div class="right"><div class="chip"><small>Score</small><b id="score">0</b></div><button id="quit">Terminer</button></div>
+</div>
+<div id="toasts"></div>
+
+<button id="fireBtn" class="round" hidden>TIR</button>
+<div id="zoomWrap" hidden><span id="zoomVal">×4</span><input id="zoom" type="range" min="2" max="8" step="1" value="4" aria-label="Grossissement"></div>
+<button id="aimBtn" class="round" aria-label="Viser" hidden>VISER</button>
+
+<div id="menu" class="screen">
+  <div class="card menuCard">
+    <div class="menuHead"><h1>Hunt<span>Boar</span></h1>
+    <p class="sub">Battue au sanglier</p></div>
+    <div class="rules">
+      <b>Glisse</b> pour viser, <b>touche</b> l'écran pour tirer. Bouton <b>Viser</b> pour épauler : touche l'écran ou le bouton <b>Tir</b>.<br>
+      Vise l'<b>avant du corps</b> : l'arrière et les pattes ne font que blesser.<br>
+      Gros mâle +30, sanglier +10. <b>Laie meneuse −50, marcassin −70.</b><br>
+      Ne tire jamais vers tes <b>voisins</b> en gilet orange (−100).
+    </div>
+    <div class="actions">
+    <button id="start" class="btn">Lancer la battue</button>
+    <button id="openCustom" class="btn ghost">Personnaliser</button>
+    <button id="openArmory" class="btn ghost">Armurerie</button>
+    <button id="fullBtn" class="btn ghost">Plein écran</button>
+    <p id="fullHint" class="menuInfo" hidden>Ici le plein écran n'est pas possible. Sur iPhone, ouvre le jeu dans Safari, puis Partager et « Sur l'écran d'accueil » : il se lancera en plein écran.</p>
+    <p class="menuInfo">Arme : <b id="menuWeapon"></b> · Carte : <b id="menuMap"></b></p>
+    </div>
+  </div>
+</div>
+
+<div id="maps" class="screen" hidden>
+  <div class="card wide">
+    <p class="sub">Choisis la carte</p>
+    <div id="mapList" class="list"></div>
+    <button id="mapsBack" class="btn ghost">Retour</button>
+  </div>
+</div>
+
+<div id="armory" class="screen" hidden>
+  <div class="card wide">
+    <p class="sub">Armurerie</p>
+    <div id="weaponList" class="list"></div>
+    <p class="menuInfo">Avec une arme fun, le record n'est pas enregistré.</p>
+    <button id="armoryBack" class="btn ghost">Retour</button>
+  </div>
+</div>
+
+<div id="custom" class="screen" hidden>
+  <div class="card wide">
+    <p class="sub">Personnaliser</p>
+    <div class="field"><span class="lbl">Réticule</span><div id="retList" class="rets"></div></div>
+    <div class="field"><span class="lbl">Optique de la carabine</span>
+      <div id="optSeg" class="seg"><button data-v="scope">Lunette ×2 à ×8</button><button data-v="reddot">Point rouge ×1,3</button></div>
+      <small>Les armes fun utilisent toujours le point rouge.</small></div>
+    <div class="field"><label for="sens">Sensibilité de visée <span id="sensVal"></span></label>
+      <input id="sens" class="wide" type="range" min="0.4" max="2" step="0.1" value="1"></div>
+    <div class="field"><span class="lbl">Bouton de tir</span>
+      <div id="sideSeg" class="seg"><button data-v="left">À gauche</button><button data-v="right">À droite</button></div></div>
+    <div class="field"><span class="lbl">Son</span>
+      <div id="soundSeg" class="seg"><button data-v="on">Activé</button><button data-v="off">Coupé</button></div></div>
+    <div class="field"><span class="lbl">Vibrations</span>
+      <div id="hapSeg" class="seg"><button data-v="on">Activées</button><button data-v="off">Coupées</button></div>
+      <small>Safari sur iPhone ne permet pas les vibrations ; elles marchent sur Android.</small></div>
+    <div class="field"><span class="lbl">Intensité du point rouge</span>
+      <div id="dotSeg" class="seg"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div></div>
+    <button id="customBack" class="btn ghost">Retour</button>
+  </div>
+</div>
+
+<div id="end" class="screen" hidden>
+  <div class="card">
+    <p class="sub" style="margin:0">Fin de la battue</p>
+    <p id="endMap"></p>
+    <div id="endScore">0</div>
+    <table><tbody id="endBody"></tbody></table>
+    <div id="endRecord"></div>
+    <button id="again" class="btn">Rejouer</button>
+    <button id="toMenu" class="btn ghost">Menu</button>
+  </div>
+</div>
+
+<div id="rotate"><svg viewBox="0 0 48 48" fill="none" stroke="#ff6a1a" stroke-width="3"><rect x="14" y="4" width="20" height="40" rx="4"/><line x1="21" y1="38" x2="27" y2="38"/></svg>Tourne ton téléphone<br>en mode paysage</div>
+<div id="loading"><span id="loadingText">Chargement de la forêt…</span></div>
+
+<script type="module" src="js/main.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
