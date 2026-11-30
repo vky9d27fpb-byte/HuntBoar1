@@ -11,9 +11,11 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 
 // ---------- Réglages enregistrés ----------
 const SETTINGS_KEY = 'huntboar.settings';
-const DEFAULTS = { dot: 2, reticle: 'duplex', optics: 'scope', sens: 1, fireSide: 'left', sound: true, haptics: true, weapon: 'rifle', map: 'foret' };
+const DEFAULTS = { v: 2, dot: 2, reticle: 'duplex', optics: 'reddot', sens: 1, fireSide: 'left', sound: true, haptics: true, weapon: 'rifle', map: 'foret' };
 let settings = { ...DEFAULTS };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { /* stockage indisponible */ }
+// Mise à jour des anciens réglages : le point rouge devient l'optique par défaut
+if (settings.v !== 2) { settings.v = 2; settings.optics = 'reddot'; }
 if (!WEAPONS[settings.weapon]) settings.weapon = 'rifle';
 if (!MAPS[settings.map]) settings.map = 'foret';
 function saveSettings() {

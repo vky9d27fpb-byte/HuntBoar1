@@ -1,5 +1,5 @@
 // Mise en cache pour jouer hors ligne. Change VERSION à chaque mise à jour du jeu.
-const VERSION = 'huntboar-v10';
+const VERSION = 'huntboar-v11';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'main.js', 'world.js', 'boar.js', 'audio.js', 'corn.js', 'weapons.js',

@@ -34,8 +34,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #10130f; col
 #ammo { font-size: 15px; letter-spacing: 2px; color: var(--good); }
 #ammo.busy { opacity: .45; }
 
-#toasts { position: fixed; top: 22%; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
-.toast { background: var(--panel); padding: 6px 14px; border-radius: 999px; font-size: 15px; font-weight: 600; animation: rise 1.9s ease-out forwards; }
+#toasts { position: fixed; top: 18%; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; }
+.toast { background: rgba(14,17,13,.45); padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; animation: rise 1.9s ease-out forwards; }
 .toast.good { color: var(--good); }
 .toast.bad { color: var(--bad); }
 @keyframes rise { 0% { opacity: 0; transform: translateY(10px); } 12% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
